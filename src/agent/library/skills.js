@@ -835,6 +835,45 @@ export async function equip(bot, itemName) {
     return true;
 }
 
+export async function equipOffhand(bot, itemName) {
+    /**
+     * Hold the given item or block in the off-hand (left hand).
+     * Handy for natural gestures: holding a torch, map, food, shield, totem or a flower
+     * while still keeping the main hand free. Passing "hand" or "none" clears the off-hand.
+     * @param {MinecraftBot} bot, reference to the minecraft bot.
+     * @param {string} itemName, the item or block name to hold in the off-hand.
+     * @returns {Promise<boolean>} true if the off-hand was set, false otherwise.
+     * @example
+     * await skills.equipOffhand(bot, "torch");
+     **/
+    if (itemName === 'hand' || itemName === 'none' || itemName === 'empty' || itemName === 'off-hand') {
+        return await unequipOffhand(bot);
+    }
+    let item = bot.inventory.slots.find(slot => slot && slot.name === itemName);
+    if (!item && bot.game.gameMode === 'creative') {
+        await bot.creative.setInventorySlot(45, mc.makeItem(itemName, 1));
+        item = bot.inventory.slots[45];
+    }
+    if (!item) {
+        log(bot, `You do not have any ${itemName} to hold in the off-hand.`);
+        return false;
+    }
+    await bot.equip(item, 'off-hand');
+    log(bot, `Now holding ${itemName} in the off-hand.`);
+    return true;
+}
+
+export async function unequipOffhand(bot) {
+    /**
+     * Put away whatever is held in the off-hand (left hand).
+     * @param {MinecraftBot} bot, reference to the minecraft bot.
+     * @returns {Promise<boolean>} always true.
+     **/
+    await bot.unequip('off-hand');
+    log(bot, `Put away what was held in the off-hand.`);
+    return true;
+}
+
 export async function discard(bot, itemName, num=-1) {
     /**
      * Discard the given item.

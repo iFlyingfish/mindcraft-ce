@@ -202,10 +202,25 @@ export const actionsList = [
     },
     {
         name: '!equip',
-        description: 'Equip the given item.',
+        description: 'Equip the given item in the main hand (armor and shields go to their proper slot).',
         params: {'item_name': { type: 'ItemName', description: 'The name of the item to equip.' }},
         perform: runAsAction(async (agent, item_name) => {
             await skills.equip(agent.bot, item_name);
+        })
+    },
+    {
+        name: '!equipOffhand',
+        description: 'Hold the given item or block in the off-hand (left hand) while keeping the main hand free. Use it for natural gestures: a torch or map while talking, food for later, a flower as a gift, a shield or totem for safety.',
+        params: {'item_name': { type: 'ItemName', description: 'The name of the item to hold in the off-hand.' }},
+        perform: runAsAction(async (agent, item_name) => {
+            await skills.equipOffhand(agent.bot, item_name);
+        })
+    },
+    {
+        name: '!unequipOffhand',
+        description: 'Put away whatever is held in the off-hand (left hand).',
+        perform: runAsAction(async (agent) => {
+            await skills.unequipOffhand(agent.bot);
         })
     },
     {
