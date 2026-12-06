@@ -4,6 +4,9 @@ import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 import { readFileSync } from 'fs';
 import { parseBooleanEnv, parseIntegerEnv, parseJsonEnv, parseJsonObjectEnv } from './src/utils/env.js';
+import { enableFileLogging } from './src/utils/logfile.js';
+
+enableFileLogging('mindserver');
 
 function parseArguments() {
     return yargs(hideBin(process.argv))

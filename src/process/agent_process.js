@@ -1,6 +1,7 @@
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { logoutAgent } from '../mindcraft/mindserver.js';
+import { teeChunk } from '../utils/logfile.js';
 
 const init_agent_path = fileURLToPath(new URL('./init_agent.js', import.meta.url));
 
@@ -27,9 +28,18 @@ export class AgentProcess {
         const agentEnv = { ...process.env, MINDCRAFT_AGENT_TOKEN: this.process_token };
         delete agentEnv.MINDCRAFT_CONTROL_TOKEN;
         const agentProcess = spawn(process.execPath, args, {
-            stdio: 'inherit',
-            stderr: 'inherit',
+            stdio: ['inherit', 'pipe', 'pipe'],
             env: agentEnv,
+        });
+
+        // 子进程输出既打到控制台，也镜像进日志文件
+        agentProcess.stdout.on('data', (chunk) => {
+            process.stdout.write(chunk);
+            teeChunk(chunk);
+        });
+        agentProcess.stderr.on('data', (chunk) => {
+            process.stderr.write(chunk);
+            teeChunk(chunk);
         });
 
         let last_restart = Date.now();
